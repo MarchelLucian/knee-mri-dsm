@@ -1,0 +1,5 @@
+model,plane,dataset,split,auc,auc_low,auc_high,note
+MRNet,sagittal,Stanford (MRNet),test,0.8723,0.8024,0.9307,Milestone 2
+ELNet,sagittal,Stanford (MRNet),test,0.8347,0.7539,0.9043,computed 17.12 with Robert's best.pt
+MRNet,sagittal,Stanford (MRNet),tuning,0.7660,0.6717,0.8519,Milestone 2 network (runs/acl_sagittal_seed42)
+ELNet,sagittal,Stanford (MRNet),tuning,0.7480,0.6546,0.8333,computed 17.12; same as Robert's log
