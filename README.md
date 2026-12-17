@@ -135,6 +135,9 @@ python -m src.model.kneemri_elnet --init stanford --subset 10 --weights /path/to
 python -m src.model.kneemri_elnet --init scratch --subset 10 --npy /path/to/npy256 --out /path/to/runs
 #     at the end: --predict-test on every run, then evaluate on tuning; on test only once
 python -m src.eval.kneemri_evaluation --split tuning --mrnet /path/to/runs_kneemri --elnet /path/to/runs --volumes /path/to/npy256 --out /path/to/m3_eval/tuning
+#     figure of the report: a folder with results.csv (kneemri_evaluation on test) and stanford_reference.csv
+#     (results/tables/kneemri_stanford_reference.csv)
+python -m src.eval.plot_auc_vs_data /path/to/m3_eval/test /path/to/auc_vs_data.png
 
 # Tests of the metrics and of the plane combination
 python -m tests.test_metrics
@@ -182,6 +185,7 @@ src/
     final_evaluation.py    evaluates all models on the same exams and compares them in pairs
     learning_curve.py      training and tuning loss per epoch
     kneemri_evaluation.py  evaluates all KneeMRI runs on the same volumes and compares them in pairs
+    plot_auc_vs_data.py    figure: test AUC on KneeMRI against the number of local training volumes
 tests/
   test_metrics.py          checks of the metrics on synthetic predictions
   test_fusion.py           checks of the plane combination and the trivial baselines
