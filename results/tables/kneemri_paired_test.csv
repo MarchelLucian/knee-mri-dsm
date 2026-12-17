@@ -1,0 +1,32 @@
+question,a,b,delta_auc,low,high,clear_difference
+Stanford start vs control,MRNet stanford 10 42,MRNet imagenet 10 42,0.1330,0.0233,0.2411,True
+fine-tuning vs direct test,MRNet stanford 10 42,MRNet stanford 0 42,0.0081,-0.0287,0.0480,False
+control vs direct test,MRNet imagenet 10 42,MRNet stanford 0 42,-0.1250,-0.2348,-0.0079,True
+Stanford start vs control,MRNet stanford 25 42,MRNet imagenet 25 42,0.0072,-0.0267,0.0417,False
+fine-tuning vs direct test,MRNet stanford 25 42,MRNet stanford 0 42,0.0118,-0.0538,0.0829,False
+control vs direct test,MRNet imagenet 25 42,MRNet stanford 0 42,0.0045,-0.0646,0.0808,False
+Stanford start vs control,MRNet stanford 50 42,MRNet imagenet 50 42,-0.0163,-0.0589,0.0354,False
+fine-tuning vs direct test,MRNet stanford 50 42,MRNet stanford 0 42,0.0472,-0.0258,0.1279,False
+control vs direct test,MRNet imagenet 50 42,MRNet stanford 0 42,0.0634,-0.0187,0.1523,False
+Stanford start vs control,MRNet stanford 100 42,MRNet imagenet 100 42,-0.0171,-0.0415,0.0060,False
+fine-tuning vs direct test,MRNet stanford 100 42,MRNet stanford 0 42,0.0926,0.0014,0.1837,True
+control vs direct test,MRNet imagenet 100 42,MRNet stanford 0 42,0.1097,0.0180,0.1998,True
+Stanford start vs control,ELNet stanford 10 42,ELNet scratch 10 42,0.0841,0.0064,0.1575,True
+fine-tuning vs direct test,ELNet stanford 10 42,ELNet stanford 0 42,0.1312,0.0354,0.2277,True
+control vs direct test,ELNet scratch 10 42,ELNet stanford 0 42,0.0472,-0.0792,0.1747,False
+Stanford start vs control,ELNet stanford 25 42,ELNet scratch 25 42,0.0847,-0.0269,0.1990,False
+fine-tuning vs direct test,ELNet stanford 25 42,ELNet stanford 0 42,0.0660,-0.0606,0.1957,False
+control vs direct test,ELNet scratch 25 42,ELNet stanford 0 42,-0.0187,-0.1652,0.1256,False
+Stanford start vs control,ELNet stanford 50 42,ELNet scratch 50 42,0.0021,-0.0824,0.0887,False
+fine-tuning vs direct test,ELNet stanford 50 42,ELNet stanford 0 42,0.1137,-0.0090,0.2354,False
+control vs direct test,ELNet scratch 50 42,ELNet stanford 0 42,0.1116,-0.0216,0.2448,False
+Stanford start vs control,ELNet stanford 100 42,ELNet scratch 100 42,0.0593,-0.0303,0.1488,False
+fine-tuning vs direct test,ELNet stanford 100 42,ELNet stanford 0 42,0.1454,0.0316,0.2610,True
+control vs direct test,ELNet scratch 100 42,ELNet stanford 0 42,0.0862,-0.0353,0.1995,False
+Stanford start vs control,MRNet stanford 10 43,MRNet imagenet 10 43,0.2021,0.0747,0.3337,True
+Stanford start vs control,MRNet stanford 10 44,MRNet imagenet 10 44,0.1589,0.0570,0.2643,True
+MRNet vs ELNet,MRNet stanford 0 42,ELNet stanford 0 42,0.1369,0.0646,0.2130,True
+MRNet vs ELNet,MRNet stanford 10 42,ELNet stanford 10 42,0.0137,-0.0474,0.0779,False
+MRNet vs ELNet,MRNet stanford 25 42,ELNet stanford 25 42,0.0826,-0.0044,0.1730,False
+MRNet vs ELNet,MRNet stanford 50 42,ELNet stanford 50 42,0.0704,-0.0188,0.1651,False
+MRNet vs ELNet,MRNet stanford 100 42,ELNet stanford 100 42,0.0841,0.0092,0.1652,True
