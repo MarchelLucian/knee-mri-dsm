@@ -2,7 +2,7 @@
 
 Robert Dieaconu and Marchel Lucian, POLITEHNICA Bucharest.
 
-We train models that read knee MRI exams and detect three things: an abnormal knee, an anterior cruciate ligament (ACL) tear and a meniscus tear. We re-implement two known models, MRNet [1] and ELNet [3], and compare them with the same data split, the same model selection, the same test set and the same metrics. A second dataset from another hospital, KneeMRI [2], is used later to test how well the models generalise.
+We train models that read knee MRI exams and detect three things: an abnormal knee, an anterior cruciate ligament (ACL) tear and a meniscus tear. We re-implement two known models, MRNet [1] and ELNet [3], and compare them with the same data split, the same model selection, the same test set and the same metrics. In Milestone 3 we test the models on KneeMRI [2], from another hospital, and measure how much local data they need.
 
 ## Plan
 
@@ -19,8 +19,8 @@ We train models that read knee MRI exams and detect three things: an abnormal kn
 | 9 | ELNet: one network per task | `src/model/elnet.py`, `src/model/train_elnet.py` | done |
 | 10 | ROC curves and trivial baselines (majority class, number of slices) | `src/eval/plots.py`, `src/eval/trivial_baseline.py` | done |
 | 11 | Final evaluation on the test set, once, for all models together | `src/eval/final_evaluation.py`, `results/tables/results_test.csv` | done |
-| 12 | Test the trained models on KneeMRI (another hospital and scanner) | | next |
-| 13 | Check whether the models use the number of slices as a shortcut | | next |
+| 12 | KneeMRI: test without retraining, fine-tune on 10 to 100% of the local data, and train the same networks without Stanford (control) | `src/data/kneemri_split.py`, `src/data/kneemri_volumes.py`, `src/model/finetune_kneemri.py`, `src/model/kneemri_elnet.py`, `src/eval/kneemri_evaluation.py`, `results/tables/kneemri_results_test.csv` | done |
+| 13 | Check whether the number of slices alone predicts an ACL injury on KneeMRI | `src/eval/kneemri_evaluation.py` | done |
 
 ## Rules shared by all models
 
@@ -55,6 +55,17 @@ Training settings follow the MRNet paper [1] where it gives them, and the author
 Eleven series do not show the knee or show the wrong plane: 9 in the 8 excluded exams and 2 in the test set, which is kept unchanged. Nine of these eleven were also excluded in [5].
 
 Following the MRNet paper, the tuning set has at least 50 positive exams for each label; it has the same label composition as the official valid set and is drawn at random from the official train set (seed 42). The exam IDs of each split are in `data/splits.csv` (`exam_id, split`).
+
+### KneeMRI (Milestone 3)
+
+| Split | Volumes | Use |
+|---|---|---|
+| `finetune` | 550 | training; subsets of 10, 25 and 50% (54, 136 and 276 volumes), each inside the next |
+| `tuning` | 183 | choice of the epoch |
+| `test` | 183 | final results, used once |
+| `excluded` | 1 | same image as a test volume from another exam |
+
+There are no patient IDs, so we split by exam (seed 42). The test set has the same share of injured exams as the whole dataset; the other sets also keep the share of partial and full tears. `data/kneemri_splits.csv` has one row per volume: `exam_id, volume, split`, and `ft10, ft25, ft50` (1 if the volume is in that subset). It has no labels.
 
 ## How to run
 
@@ -111,6 +122,20 @@ python -m src.eval.trivial_baseline --kind slices --out /path/to/final_eval/triv
 # 11. Evaluate all models on the same exams: first on tuning; on test only once, at the end
 python -m src.eval.final_evaluation --split tuning --final /path/to/final_eval --runs /path/to/runs --elnet /path/to/elnet_predictions --out /path/to/final_eval/tuning
 
+# 12. KneeMRI (KNEEMRI_DIR is the folder with metadata.csv and the .pck volumes)
+export KNEEMRI_DIR=/path/to/KneeMRI
+python -m src.data.kneemri_split                                   # recreates data/kneemri_splits.csv
+python -m src.data.kneemri_volumes --out /path/to/npy256
+python -m src.model.train_elnet --task acl --plane sagittal --norm layer --epochs 200 --out /path/to/runs   # starting ELNet
+#     MRNet: --percent 0 = test without retraining; 10, 25, 50, 100 = fine-tuning; --init imagenet = control
+python -m src.model.finetune_kneemri --init stanford --percent 10 --epochs 50 --checkpoint /path/to/runs/acl_sagittal_seed42/best.pt --volumes /path/to/npy256 --out /path/to/runs_kneemri
+python -m src.model.finetune_kneemri --init imagenet --percent 10 --epochs 50 --checkpoint /path/to/runs/acl_sagittal_seed42/best.pt --volumes /path/to/npy256 --out /path/to/runs_kneemri
+#     ELNet: the same; --init scratch = control
+python -m src.model.kneemri_elnet --init stanford --subset 10 --weights /path/to/runs/elnet_acl_sagittal_seed42/best.pt --npy /path/to/npy256 --out /path/to/runs
+python -m src.model.kneemri_elnet --init scratch --subset 10 --npy /path/to/npy256 --out /path/to/runs
+#     at the end: --predict-test on every run, then evaluate on tuning; on test only once
+python -m src.eval.kneemri_evaluation --split tuning --mrnet /path/to/runs_kneemri --elnet /path/to/runs --volumes /path/to/npy256 --out /path/to/m3_eval/tuning
+
 # Tests of the metrics and of the plane combination
 python -m tests.test_metrics
 python -m tests.test_fusion
@@ -126,6 +151,7 @@ Each MRNet run writes, in its own folder: the settings (`args.json`), one line p
 ```
 data/
   splits.csv               exam IDs of the train, tuning, test and excluded sets
+  kneemri_splits.csv       KneeMRI volumes of the fine-tuning, tuning, test and excluded sets
   series_flags.csv         series that do not show the knee, show the wrong plane or have artefacts
 src/
   config.py                seed, tasks, planes, paths and intensity normalisation
@@ -134,6 +160,8 @@ src/
     make_splits.py         creates data/splits.csv
     eda.py                 statistics and figures about the data
     kneemri.py             summarises the KneeMRI metadata
+    kneemri_split.py       creates data/kneemri_splits.csv
+    kneemri_volumes.py     prepares the KneeMRI volumes for both models
     fix_redivis_labels.py  restores the label files of the Redivis download to the original format
   model/
     dataset.py             loads, augments and normalises one series
@@ -145,12 +173,15 @@ src/
     fuse_planes.py         combines the three planes of each task
     elnet.py               ELNet model
     train_elnet.py         trains one ELNet network (one task)
+    finetune_kneemri.py    MRNet on KneeMRI: test without retraining, fine-tuning, control
+    kneemri_elnet.py       ELNet on KneeMRI: test without retraining, fine-tuning, control
   eval/
     metrics.py             AUC, confidence intervals, sensitivity, specificity, paired comparison
     plots.py               ROC curves and tables
     trivial_baseline.py    trivial baselines (majority class, number of slices)
     final_evaluation.py    evaluates all models on the same exams and compares them in pairs
     learning_curve.py      training and tuning loss per epoch
+    kneemri_evaluation.py  evaluates all KneeMRI runs on the same volumes and compares them in pairs
 tests/
   test_metrics.py          checks of the metrics on synthetic predictions
   test_fusion.py           checks of the plane combination and the trivial baselines
